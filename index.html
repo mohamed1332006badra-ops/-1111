@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأستاذ أحمد مبروك بدرة - منصة تعليمية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            z-index: 2;
+        }
+
+        .slide-content > * {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .slide.active .slide-content > * {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide.active .slide-content > *:nth-child(1) { transition-delay: 0.1s; }
+        .slide.active .slide-content > *:nth-child(2) { transition-delay: 0.3s; }
+        .slide.active .slide-content > *:nth-child(3) { transition-delay: 0.5s; }
+        .slide.active .slide-content > *:nth-child(4) { transition-delay: 0.7s; }
+        .slide.active .slide-content > *:nth-child(5) { transition-delay: 0.9s; }
+
+        /* شريط التقدم */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            z-index: 1001;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #f4d03f);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+        }
+
+        /* مؤقت العرض */
+        .presentation-timer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #d4af37;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            z-index: 1000;
+            border: 1px solid #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Slide 1 - Hero */
+        .slide-1 {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(212,175,55,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #d4af37 50%, #fff 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+            margin-bottom: 1rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            animation: typing 3s ease-in-out infinite;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            color: #c0c0c0;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-description {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: #999;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes typing {
+            0%, 100% { transform: scaleX(0); opacity: 0; }
+            50% { transform: scaleX(1); opacity: 1; }
+        }
+
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.8) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.4;
+            filter: blur(1px);
+        }
+
+        .particle-2 {
+            background: radial-gradient(circle, rgba(192, 192, 192, 0.6) 0%, transparent 70%);
+            animation-delay: -2s;
+            animation-duration: 8s;
+        }
+
+        .particle-3 {
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+            animation-delay: -4s;
+            animation-duration: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) translateX(0) rotate(0deg); 
+            }
+            33% { 
+                transform: translateY(-30px) translateX(20px) rotate(120deg); 
+            }
+            66% { 
+                transform: translateY(15px) translateX(-15px) rotate(240deg); 
+            }
+        }
+
+        /* Slide 2 - Features */
+        .slide-2 {
+            background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #d4af37 0%, #c0c0c0 100%);
+            animation: expandLine 1s ease-out forwards;
+        }
+
+        @keyframes expandLine {
+            from { width: 0; }
+            to { width: 100px; }
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(135deg, #d4af37 0%, #c0c0c0 100%);
+            opacity: 0.1;
+            transition: width 0.5s ease;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(212, 175, 55, 0.1), 
+                transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+            opacity: 0;
+        }
+
+        .feature-card:hover::after {
+            opacity: 1;
+            animation: shine 1.5s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+        }
+
+        .feature-card:hover::before {
+            width: 100%;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        /* تأثير إضاءة للنصوص */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5),
+                         0 0 20px rgba(212, 175, 55, 0.3),
+                         0 0 30px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Slide 3 - Grades */
+        .slide-3 {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(212,175,55,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+        }
+
+        .slide-3 .section-title {
+            color: #fff;
+        }
+
+        .grades-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .grade-card {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            border: 2px solid #333;
+        }
+
+        .grade-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, #d4af37 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .grade-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .grade-card:hover {
+            transform: scale(1.05);
+            border-color: #d4af37;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+        }
+
+        .grade-number {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4af37 0%, #c0c0c0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .grade-title {
+            font-size: 1.8rem;
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .grade-features {
+            text-align: right;
+            color: #999;
+            line-height: 2;
+        }
+
+        .grade-features li {
+            list-style: none;
+            margin-bottom: 0.8rem;
+            padding-right: 1.5rem;
+            position: relative;
+        }
+
+        .grade-features li::before {
+            content: '✓';
+            position: absolute;
+            right: 0;
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* Slide 4 - About Teacher */
+        .slide-4 {
+            background: linear-gradient(135deg, #f5f5f5 0%, #fff 100%);
+        }
+
+        .teacher-section {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .teacher-image-container {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .teacher-image {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4af37 0%, #c0c0c0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            color: #fff;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: pulse 3s ease infinite;
+            position: relative;
+        }
+
+        .teacher-image::before {
+            content: '';
+            position: absolute;
+            width: 110%;
+            height: 110%;
+            border-radius: 50%;
+            border: 3px solid #d4af37;
+            opacity: 0.3;
+            animation: ripple 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.9); opacity: 0.3; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        .teacher-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .teacher-name {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #000;
+            margin-bottom: 1rem;
+        }
+
+        .teacher-title {
+            font-size: 1.3rem;
+            color: #d4af37;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .teacher-description {
+            color: #555;
+            line-height: 2;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .teacher-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #d4af37;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #c0c0c0;
+            font-size: 1rem;
+        }
+
+        /* Slide 5 - CTA */
+        .slide-5 {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            position: relative;
+        }
+
+        .cta-content {
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .cta-subtitle {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: #c0c0c0;
+            margin-bottom: 3rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1.5rem 4rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000;
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .cta-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.6);
+        }
+
+        .discount-badge {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: #d4af37;
+            color: #000;
+            font-size: 1.5rem;
+            font-weight: 900;
+            border-radius: 10px;
+            animation: blink 2s ease infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Navigation */
+        .nav-dots {
+            position: fixed;
+            left: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .nav-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-dot.active {
+            background: #d4af37;
+            border-color: #d4af37;
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+        }
+
+        .nav-dot:hover {
+            background: #c0c0c0;
+            transform: scale(1.2);
+        }
+
+        /* Scroll hint */
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            right: 50%;
+            transform: translateX(50%);
+            color: #c0c0c0;
+            font-size: 0.9rem;
+            animation: bounce-hint 2s ease infinite;
+        }
+
+        @keyframes bounce-hint {
+            0%, 100% { transform: translateX(50%) translateY(0); }
+            50% { transform: translateX(50%) translateY(-10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .teacher-section {
+                gap: 2rem;
+            }
+
+            .teacher-image {
+                width: 250px;
+                height: 250px;
+                font-size: 5rem;
+            }
+
+            .nav-dots {
+                left: 1rem;
+            }
+
+            .nav-dot {
+                width: 12px;
+                height: 12px;
+            }
+
+            .slide {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .feature-card {
+                padding: 1.5rem;
+            }
+            
+            .teacher-image {
+                width: 200px;
+                height: 200px;
+                font-size: 4rem;
+            }
+            
+            .cta-button {
+                padding: 1.2rem 2.5rem;
+                font-size: 1.2rem;
+            }
+            
+            .nav-dots {
+                left: 0.5rem;
+            }
+        }
+
+        /* تحسين الأداء على الأجهزة الضعيفة */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التقدم -->
+    <div class="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+
+    <!-- مؤقت العرض -->
+    <div class="presentation-timer">
+        <span id="timer">00:00</span>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-slide="0"></div>
+        <div class="nav-dot" data-slide="1"></div>
+        <div class="nav-dot" data-slide="2"></div>
+        <div class="nav-dot" data-slide="3"></div>
+        <div class="nav-dot" data-slide="4"></div>
+    </div>
+
+    <!-- Slide 1: Hero -->
+    <section class="slide slide-1 active">
+        <div class="floating-particles">
+            <div class="particle particle-1" style="width: 100px; height: 100px; top: 10%; right: 10%; animation-delay: 0s;"></div>
+            <div class="particle particle-2" style="width: 150px; height: 150px; top: 60%; right: 80%; animation-delay: 1s;"></div>
+            <div class="particle particle-3" style="width: 80px; height: 80px; top: 80%; right: 20%; animation-delay: 2s;"></div>
+            <div class="particle particle-1" style="width: 120px; height: 120px; top: 30%; right: 70%; animation-delay: 1.5s;"></div>
+            <div class="particle particle-2" style="width: 90px; height: 90px; top: 40%; right: 40%; animation-delay: 3s;"></div>
+            <div class="particle particle-3" style="width: 110px; height: 110px; top: 70%; right: 60%; animation-delay: 2.5s;"></div>
+        </div>
+        <div class="slide-content">
+            <h1 class="hero-title glow-text">الأستاذ أحمد مبروك بدرة</h1>
+            <p class="hero-subtitle glow-text">منصة تعليمية متكاملة للغة الإنجليزية</p>
+            <p class="hero-description">
+                رحلتك نحو التفوق في اللغة الإنجليزية تبدأ هنا. منهج شامل، شرح مبسط، ونتائج مضمونة للمرحلة الإعدادية
+            </p>
+            <div class="scroll-hint">⬇ مرر للأسفل</div>
+        </div>
+    </section>
+
+    <!-- Slide 2: Features -->
+    <section class="slide slide-2">
+        <div class="slide-content">
+            <h2 class="section-title">ماذا نقدم لك؟</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">منهج كامل</h3>
+                    <p class="feature-description">شرح مفصل لكل الوحدات مع تمارين تفاعلية ومراجعة شاملة</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎥</div>
+                    <h3 class="feature-title">فيديوهات تعليمية</h3>
+                    <p class="feature-description">شروحات مرئية احترافية مع نطق صحيح للكلمات والجمل</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h3 class="feature-title">مراجعة نهائية</h3>
+                    <p class="feature-description">ملخصات سريعة وأسئلة متوقعة قبل الامتحان مباشرة</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3 class="feature-title">نماذج امتحانات</h3>
+                    <p class="feature-description">تدريبات عملية على نماذج الامتحانات السابقة</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💡</div>
+                    <h3 class="feature-title">شرح مبسط</h3>
+                    <p class="feature-description">أسلوب تعليمي سهل وممتع يناسب جميع المستويات</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">متابعة مستمرة</h3>
+                    <p class="feature-description">تواصل مباشر مع الأستاذ والإجابة على جميع استفساراتك</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: Grades -->
+    <section class="slide slide-3">
+        <div class="slide-content">
+            <h2 class="section-title">الصفوف الدراسية</h2>
+            <div class="grades-container">
+                <div class="grade-card">
+                    <div class="grade-number">1</div>
+                    <h3 class="grade-title">الصف الأول الإعدادي</h3>
+                    <ul class="grade-features">
+                        <li>شرح القواعد الأساسية</li>
+                        <li>مفردات كل وحدة</li>
+                        <li>نصوص القراءة والاستماع</li>
+                        <li>تمارين تفاعلية</li>
+                        <li>ملخص في 10 صفحات</li>
+                    </ul>
+                </div>
+                <div class="grade-card">
+                    <div class="grade-number">2</div>
+                    <h3 class="grade-title">الصف الثاني الإعدادي</h3>
+                    <ul class="grade-features">
+                        <li>شرح القواعد المتقدمة</li>
+                        <li>مفردات موسعة</li>
+                        <li>نصوص أكثر تعقيداً</li>
+                        <li>تدريبات مكثفة</li>
+                        <li>ملخص في 12 صفحة</li>
+                    </ul>
+                </div>
+                <div class="grade-card">
+                    <div class="grade-number">3</div>
+                    <h3 class="grade-title">الصف الثالث الإعدادي</h3>
+                    <ul class="grade-features">
+                        <li>قواعد متقدمة ومتخصصة</li>
+                        <li>تحضير للشهادة الإعدادية</li>
+                        <li>نماذج امتحانات شاملة</li>
+                        <li>استراتيجيات الإجابة</li>
+                        <li>ملخص في 15 صفحة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: About Teacher -->
+    <section class="slide slide-4">
+        <div class="slide-content">
+            <h2 class="section-title">من هو الأستاذ أحمد؟</h2>
+            <div class="teacher-section">
+                <div class="teacher-image-container">
+                    <div class="teacher-image">👨‍🏫</div>
+                </div>
+                <div class="teacher-info">
+                    <h3 class="teacher-name">أحمد مبروك بدرة</h3>
+                    <p class="teacher-title">معلم اللغة الإنجليزية للمرحلة الإعدادية</p>
+                    <p class="teacher-description">
+                        خبرة تزيد عن 20 عاماً في تدريس المناهج المصرية. متخصص في تبسيط اللغة الإنجليزية وجعلها سهلة وممتعة للطلاب. حاصل على عدة شهادات في طرق التدريس الحديثة وتكنولوجيا التعليم.
+                    </p>
+                    <div class="teacher-stats">
+                        <div class="stat-box">
+                            <div class="stat-number">+20</div>
+                            <div class="stat-label">سنة خبرة</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">1000+</div>
+                            <div class="stat-label">طالب متفوق</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-label">نسبة النجاح</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: CTA -->
+    <section class="slide slide-5">
+        <div class="slide-content">
+            <div class="cta-content">
+                <h2 class="cta-title glow-text">ابدأ رحلتك نحو التفوق الآن!</h2>
+                <p class="cta-subtitle glow-text">انضم إلى آلاف الطلاب المتفوقين واحصل على خصم حصري</p>
+                <a href="https://wa.me/201002471714?text=أريد الاشتراك في المنصة التعليمية" class="cta-button">
+                    اشترك الآن عبر واتساب
+                </a>
+                <div class="discount-badge">🎉 خصم 40% لفترة محدودة</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مؤثرات صوتية -->
+    <audio id="slideSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+
+    <script>
+        // تهيئة المؤثرات عند التحميل
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+            updateProgressBar();
+            startTimer();
+        });
+
+        // Smooth scrolling between slides
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const navDots = document.querySelectorAll('.nav-dot');
+        let isScrolling = false;
+
+        // مؤثرات صوتية
+        const slideSound = document.getElementById('slideSound');
+
+        function playSlideSound() {
+            slideSound.currentTime = 0;
+            slideSound.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        // شريط التقدم
+        function updateProgressBar() {
+            const progress = (currentSlide / (slides.length - 1)) * 100;
+            document.querySelector('.progress-fill').style.width = `${progress}%`;
+        }
+
+        // مؤقت العرض
+        let startTime = Date.now();
+        const timerElement = document.getElementById('timer');
+
+        function startTimer() {
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function goToSlide(index) {
+            if (isScrolling || index === currentSlide) return;
+            isScrolling = true;
+            
+            playSlideSound();
+            
+            slides[currentSlide].classList.remove('active');
+            navDots[currentSlide].classList.remove('active');
+
+            currentSlide = index;
+
+            slides[currentSlide].classList.add('active');
+            navDots[currentSlide].classList.add('active');
+            updateProgressBar();
+
+            slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+
+            setTimeout(() => {
+                isScrolling = false;
+            }, 1000);
+        }
+
+        // Navigation dots click
+        navDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => goToSlide(index));
+        });
+
+        // Wheel scroll
+        let scrollTimeout;
+        window.addEventListener('wheel', (e) => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                if (e.deltaY > 0 && currentSlide < slides.length - 1) {
+                    goToSlide(currentSlide + 1);
+                } else if (e.deltaY < 0 && currentSlide > 0) {
+                    goToSlide(currentSlide - 1);
+                }
+            }, 50);
+        }, { passive: true });
+
+        // Touch swipe for mobile
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        window.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchStartY - touchEndY > swipeThreshold && currentSlide < slides.length - 1) {
+                goToSlide(currentSlide + 1);
+            } else if (touchEndY - touchStartY > swipeThreshold && currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' && currentSlide < slides.length - 1) {
+                goToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowUp' && currentSlide > 0) {
+                goToSlide(currentSlide - 1);
+            }
+        });
+
+        // Initialize first slide
+        slides[0].classList.add('active');
+    </script>
+</body>
+</html>
